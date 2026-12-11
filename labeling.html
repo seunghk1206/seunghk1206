@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labeling UI | Seunghyeon Kim</title>
+<meta name="description" content="A canvas editor, a live schema admin and a yield page on one stats script">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Calibri is used where it is installed (Windows, Office on Mac). Carlito has the same metrics and is loaded only when Calibri is missing. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<!-- Background photo for this page. Replace the file to change it. -->
+<style>body::before { background-image: url("assets/bg-labeling.jpg"); background-position: 60% top; }</style>
+<noscript><style>.page { margin-top: clamp(150px, 27vh, 280px); }</style></noscript>
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
+  <svg class="ring" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="31" pathLength="100"/></svg>
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+</button>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="Site">
+  <a class="home" href="index.html">Seunghyeon Kim</a>
+  <ul><li><a href="pipeline.html">Synthetic data pipeline<span>2025 to 2026</span></a></li><li><a href="asset-sync.html">Asset sync server<span>2026</span></a></li><li><a href="depth.html">Depth conditioning at low camera angles<span>2026</span></a></li><li><a href="labeling.html" aria-current="page">Labeling UI<span>2026</span></a></li><li><a href="sparse-view.html">Sparse-view generation pipeline<span>2026</span></a></li><li><a href="index.html#other">Other work<span>2026</span></a></li></ul>
+  <div class="theme"><p>Appearance</p><div><button type="button" data-theme="">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div>
+</nav>
+<div class="page">
+<a class="crumb" href="index.html">Seunghyeon Kim</a>
+<main><section class="project" id="labeling">
+  <div class="sec-head"><h1 class="ptitle">Labeling UI</h1><span class="when">2026</span></div>
+  <div class="measure">
+    <p>The labeling task for one project was hard to control with the tools we had, so I wrote a web labeling UI. Labelers correct pre-placed starter boxes in a canvas editor. An admin page changes the label schema and the input folders while work is in progress. A yield page reports what the set contains and which boxes look wrong.</p>
+    <p>The yield page and the command-line report import the same stats script, so the two cannot disagree. I also wrote the labeling guide that sets the criteria for removal, occlusion and box edits, and I keep it versioned.</p>
+  </div>
+  <figure>
+    <div class="legend">
+      <span style="--c:var(--admin)"><i></i>admin</span><span style="--c:var(--auto)"><i></i>automatic</span><span style="--c:var(--lab)"><i></i>labeler</span><span style="--c:var(--store)"><i></i>on disk</span><span style="--c:var(--stats)"><i></i>shared stats script</span>
+    </div>
+    <div class="frame">
+      <div class="flow" id="flow">
+        <div class="row">
+          <div class="card" id="c1" style="--role:var(--admin)"><div class="role">1 Admin</div><h4>Schema and folder config</h4>
+            <ul><li>Password-gated admin page</li><li>Box labels with their attributes, plus image-level flags such as remove, editable at any time</li><li>Image folder, optional pre-fill source, images per job</li></ul></div>
+          <div class="card" id="c2" style="--role:var(--admin)"><div class="role">2 Admin</div><h4>Job split</h4>
+            <ul><li>Sorted image list cut into fixed-size jobs, or one job per scene</li><li>Public job list</li><li>Labelers open a job by link, with no login</li></ul></div>
+          <div class="card" id="c3" style="--role:var(--auto)"><div class="role">3 Automatic</div><h4>Starter boxes</h4>
+            <ul><li>From generation metadata: object centre and apparent size give a box with attributes pre-filled</li><li>Or from an existing annotation file, matched by image name</li><li>Only for images nobody has saved yet</li></ul></div>
+          <div class="card" id="c4" style="--role:var(--lab)"><div class="role">4 Labeler</div><h4>Labeler correction</h4>
+            <ul><li>Canvas editor: move, resize and re-type boxes, set attributes and image flags</li><li>Reference overlays, undo and redo, rebindable keys</li><li>Saves on navigation or Ctrl+S</li></ul></div>
+          <div class="card" id="c5" style="--role:var(--store)"><div class="role">5 Storage</div><h4>Annotation JSON</h4>
+            <ul><li>One JSON per image: boxes, attributes, image flags</li><li>Atomic writes</li><li>Delivery export kept in step with the selected images after every save</li></ul></div>
+          <div class="card" id="c6" style="--role:var(--stats)"><div class="role">6 Shared script</div><h4>Stats script</h4>
+            <ul><li>One function tallies kept and removed images, classes, states and occlusion</li><li>Flags anomalies, such as an occluded object with no occluder box</li><li>The page imports the same script as the command line</li></ul></div>
+        </div>
+        <div class="lower">
+          <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+          <div class="outbox" id="o1"><h4>CLI report</h4><p>Plain-text report from the command line, for scripts and release checks</p></div>
+          <div class="outbox" id="o2"><h4>Yield page</h4><p>Totals, distributions, a class-by-state heatmap and anomaly tables, for the whole set or one job</p></div>
+        </div>
+        <div class="back" id="fb">anomalies listed by job and box number go back to the labeler</div>
+        <div class="tail"></div>
+        <svg id="wires" aria-hidden="true"></svg>
+      </div>
+    </div>
+    <figcaption>System flow. An admin configures a dataset, labelers open jobs without logging in, and one stats script feeds both the command line and the yield page.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="shots">
+      <div class="win wide"><div class="bar"><b>Labeler</b><span>Starter boxes corrected in a canvas editor. The selected box was re-typed from “sedan” to “van”.</span></div>
+        <img src="assets/labeling-labeler.webp" width="2400" height="1440" loading="lazy" alt="Labeler page: an aerial street scene with pre-placed boxes around cars, a bus and taxis; tools on the left, image attributes and the object list on the right."></div>
+      <div class="win"><div class="bar"><b>Admin</b><span>Folder, pre-fill source, job split</span></div>
+        <img src="assets/labeling-admin.webp" width="1200" height="1348" loading="lazy" alt="Admin page: dataset folder, pre-fill source, images per job and the label schema editor."></div>
+      <div class="win"><div class="bar"><b>Yield</b><span>Kept and removed images, distributions and anomaly checks</span></div>
+        <img src="assets/labeling-yield.webp" width="2000" height="1200" loading="lazy" alt="Yield page: totals for annotated, kept and removed images, boxes and occlusion anomalies, followed by distribution bars."></div>
+    </div>
+    <figcaption>One annotation set seen three ways. Demo data: 32 civilian street scenes generated with a public text-to-image model, starter boxes from a public open-vocabulary detector, and a neutral label schema.</figcaption>
+  </figure>
+</section></main>
+<nav class="pager" aria-label="More projects"><a href="depth.html"><small>Previous</small><b>Depth conditioning at low camera angles</b></a><a href="sparse-view.html"><small>Next</small><b>Sparse-view generation pipeline</b></a></nav>
+<footer>Seunghyeon Kim, Seoul.</footer>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

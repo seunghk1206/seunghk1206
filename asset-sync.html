@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset sync server | Seunghyeon Kim</title>
+<meta name="description" content="Keeps a shared 3D asset repository checked, built and current">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Calibri is used where it is installed (Windows, Office on Mac). Carlito has the same metrics and is loaded only when Calibri is missing. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<!-- Background photo for this page. Replace the file to change it. -->
+<style>body::before { background-image: url("assets/bg-asset-sync.jpg"); background-position: 45% top; }</style>
+<noscript><style>.page { margin-top: clamp(150px, 27vh, 280px); }</style></noscript>
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
+  <svg class="ring" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="31" pathLength="100"/></svg>
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+</button>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="Site">
+  <a class="home" href="index.html">Seunghyeon Kim</a>
+  <ul><li><a href="pipeline.html">Synthetic data pipeline<span>2025 to 2026</span></a></li><li><a href="asset-sync.html" aria-current="page">Asset sync server<span>2026</span></a></li><li><a href="depth.html">Depth conditioning at low camera angles<span>2026</span></a></li><li><a href="labeling.html">Labeling UI<span>2026</span></a></li><li><a href="sparse-view.html">Sparse-view generation pipeline<span>2026</span></a></li><li><a href="index.html#other">Other work<span>2026</span></a></li></ul>
+  <div class="theme"><p>Appearance</p><div><button type="button" data-theme="">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div>
+</nav>
+<div class="page">
+<a class="crumb" href="index.html">Seunghyeon Kim</a>
+<main><section class="project" id="asset-sync">
+  <div class="sec-head"><h1 class="ptitle">Asset sync server</h1><span class="when">2026</span></div>
+  <div class="measure">
+    <p>In 2025 I managed the team's 3D assets by hand and wrote a script that checks whether a model meets the requirements for rendering. In 2026 I turned that into a server. It keeps a local copy of the remote asset repository at its newest version, processes every asset that changed, and pushes the results back.</p>
+  </div>
+  <figure>
+    <div class="frame">
+      <svg class="dgm" id="sync-loop" viewBox="0 0 1120 560" role="img" aria-label="Triggers ask a single-writer publisher to sync the local checkout from the remote repository. Changed assets go through a priority queue to worker slots that validate, build and verify them. The publisher commits and pushes the results back in batches.">
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 Z"/></marker>
+          <marker id="an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah net" d="M0 0 L10 5 L0 10 Z"/></marker>
+        </defs>
+        <line class="boundary" x1="240" y1="20" x2="240" y2="524"/>
+        <text class="zone" x="232" y="546" text-anchor="end">Remote</text>
+        <text class="zone" x="248" y="546">This server</text>
+
+        <text class="lbl" x="114" y="128" text-anchor="middle">contributors push</text>
+        <line class="edge" x1="114" y1="134" x2="114" y2="148" marker-end="url(#a)"/>
+        <rect class="node strong" x="24" y="150" width="180" height="200" rx="10"/>
+        <text class="t" x="114" y="232" text-anchor="middle">Remote asset repo</text>
+        <text class="s" x="114" y="252" text-anchor="middle">Git + large-file storage</text>
+        <text class="s" x="114" y="270" text-anchor="middle">source of truth</text>
+
+        <rect class="node" x="290" y="30" width="260" height="100" rx="10"/>
+        <text class="t" x="306" y="56">Change triggers</text>
+        <text class="s" x="306" y="80">push notice, instant</text>
+        <text class="s" x="306" y="99">periodic latest-commit check</text>
+        <text class="s" x="306" y="118">manual “check now”, goes first</text>
+        <path class="edge net" d="M206 178 H252 V80 H288" marker-start="url(#an)" marker-end="url(#an)"/>
+        <text class="lbl net" x="258" y="150">push notice</text>
+        <text class="lbl net" x="258" y="165">commit check</text>
+
+        <line class="edge" x1="420" y1="130" x2="420" y2="188" marker-end="url(#a)"/>
+        <text class="lbl" x="428" y="163">update request</text>
+        <rect class="node strong" x="290" y="190" width="260" height="150" rx="10"/>
+        <text class="t" x="306" y="216">Publisher, the single writer</text>
+        <text class="m" x="306" y="242">1 Sync: fetch, fast-forward-only pull</text>
+        <text class="m" x="306" y="264">2 Diff: content ids against records</text>
+        <text class="m" x="306" y="286">3 Queue the changed assets</text>
+        <text class="m" x="306" y="308">4 Publish: commit and push</text>
+        <text class="s" x="306" y="328">large files fetched after the pull</text>
+
+        <line class="edge net" x1="206" y1="238" x2="288" y2="238" marker-end="url(#an)"/>
+        <text class="lbl net" x="247" y="230" text-anchor="middle">pull</text>
+        <line class="edge net" x1="288" y1="302" x2="208" y2="302" marker-end="url(#an)"/>
+        <text class="lbl net" x="247" y="294" text-anchor="middle">push</text>
+
+        <line class="edge" x1="420" y1="340" x2="420" y2="394" marker-end="url(#a)"/>
+        <text class="lbl" x="428" y="372">writes alone</text>
+        <path class="node" d="M310 410 V492 A110 14 0 0 0 530 492 V410"/>
+        <ellipse class="node" cx="420" cy="410" rx="110" ry="14"/>
+        <text class="t" x="420" y="446" text-anchor="middle">Local checkout</text>
+        <text class="s" x="420" y="464" text-anchor="middle">working copy + large files</text>
+        <text class="s" x="420" y="482" text-anchor="middle">gate: many readers or one writer</text>
+
+        <line class="edge" x1="550" y1="218" x2="628" y2="218" marker-end="url(#a)"/>
+        <text class="lbl" x="589" y="210" text-anchor="middle">changed</text>
+        <rect class="node" x="630" y="190" width="200" height="56" rx="10"/>
+        <text class="t" x="646" y="214">Priority queue</text>
+        <text class="s" x="646" y="234">manual first, then automatic</text>
+
+        <line class="edge" x1="730" y1="246" x2="730" y2="278" marker-end="url(#a)"/>
+        <rect class="node" x="630" y="280" width="270" height="124" rx="10"/>
+        <text class="t" x="646" y="304">Worker slots × N</text>
+        <rect class="chip" x="646" y="320" width="72" height="34" rx="7"/>
+        <text class="m" x="682" y="342" text-anchor="middle">Validate</text>
+        <line class="edge" x1="718" y1="337" x2="730" y2="337" marker-end="url(#a)"/>
+        <rect class="chip" x="732" y="320" width="72" height="34" rx="7"/>
+        <text class="m" x="768" y="342" text-anchor="middle">Build</text>
+        <line class="edge" x1="804" y1="337" x2="816" y2="337" marker-end="url(#a)"/>
+        <rect class="chip" x="818" y="320" width="72" height="34" rx="7"/>
+        <text class="m" x="854" y="342" text-anchor="middle">Verify</text>
+        <text class="s" x="646" y="378">per asset, in order</text>
+        <text class="s" x="646" y="395">stops at the first failure</text>
+
+        <path class="edge" d="M700 406 V452 H536" marker-start="url(#a)" marker-end="url(#a)"/>
+        <text class="lbl" x="618" y="444" text-anchor="middle">read + write outputs</text>
+
+        <line class="edge" x1="900" y1="328" x2="938" y2="328" marker-end="url(#a)"/>
+        <text class="lbl" x="919" y="320" text-anchor="middle">result</text>
+        <rect class="node" x="940" y="300" width="160" height="56" rx="10"/>
+        <text class="t" x="956" y="324">Records</text>
+        <text class="s" x="956" y="344">one per asset</text>
+        <line class="edge" x1="1020" y1="356" x2="1020" y2="418" marker-end="url(#a)"/>
+        <text class="lbl" x="1012" y="392" text-anchor="end">polled often</text>
+        <rect class="node" x="940" y="420" width="160" height="56" rx="10"/>
+        <text class="t" x="956" y="444">Dashboard</text>
+        <text class="s" x="956" y="464">status, search, 3D viewer</text>
+
+        <path class="edge soft" d="M1100 448 H1110 V60 H552" marker-end="url(#a)"/>
+        <text class="lbl" x="830" y="52" text-anchor="middle">“check now”</text>
+      </svg>
+    </div>
+    <figcaption>The sync loop. Only the publisher pulls, commits and pushes. Workers read the checkout together, and the publisher waits for them to finish before it writes. Teal arrows cross the network to the remote repository.</figcaption>
+  </figure>
+
+  <div class="measure">
+    <h3>What happens after a push</h3>
+    <ol class="plain">
+      <li>Someone pushes an asset to the remote repository.</li>
+      <li>A trigger asks for an update: the remote's push notice, a periodic check of the latest commit id, or a person pressing “check now”. Requests that arrive while one is waiting are merged.</li>
+      <li>The publisher syncs the local checkout with a fetch and a fast-forward-only pull, then downloads the large files. Results that are not pushed yet are kept.</li>
+      <li>It compares each asset's content id with its last record and queues the ones that changed. Worker slots take them in priority order and validate, build and verify each one.</li>
+      <li>Finished results wait in the checkout. The publisher commits and pushes them in batches, and the next commit check ignores the server's own push.</li>
+    </ol>
+    <h3>Keeping the server itself current</h3>
+  </div>
+  <figure>
+    <div class="frame">
+      <svg class="dgm" id="code-update" viewBox="0 0 1100 160" role="img" aria-label="The server's code comes from a code host by a pull and a container restart. On start, the container fetches its private shared library, installs heavy tools only on the first start, syncs dependencies and runs the server.">
+        <defs>
+          <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 Z"/></marker>
+          <marker id="bn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah net" d="M0 0 L10 5 L0 10 Z"/></marker>
+        </defs>
+        <path class="edge net" d="M549 56 V28 H109 V54" marker-end="url(#bn)"/>
+        <text class="lbl net" x="329" y="20" text-anchor="middle">fetch private shared library</text>
+
+        <rect class="node strong" x="24" y="56" width="170" height="80" rx="10"/>
+        <text class="t" x="109" y="88" text-anchor="middle">Code host</text>
+        <text class="s" x="109" y="108" text-anchor="middle">main branch</text>
+        <line class="edge net" x1="194" y1="96" x2="242" y2="96" marker-end="url(#bn)"/>
+        <text class="lbl net" x="218" y="88" text-anchor="middle">pull</text>
+
+        <rect class="node" x="244" y="56" width="170" height="80" rx="10"/>
+        <text class="t" x="329" y="88" text-anchor="middle">Server host clone</text>
+        <text class="s" x="329" y="108" text-anchor="middle">mounted into the container</text>
+        <line class="edge" x1="414" y1="96" x2="462" y2="96" marker-end="url(#b)"/>
+        <text class="lbl" x="438" y="88" text-anchor="middle">restart</text>
+
+        <rect class="node" x="464" y="56" width="170" height="80" rx="10"/>
+        <text class="t" x="549" y="84" text-anchor="middle">Container start</text>
+        <text class="s" x="549" y="104" text-anchor="middle">token read from env,</text>
+        <text class="s" x="549" y="120" text-anchor="middle">never stored in git config</text>
+        <line class="edge" x1="634" y1="96" x2="682" y2="96" marker-end="url(#b)"/>
+
+        <rect class="node" x="684" y="56" width="170" height="80" rx="10"/>
+        <text class="t" x="769" y="84" text-anchor="middle">First start only</text>
+        <text class="s" x="769" y="104" text-anchor="middle">installs heavy tools,</text>
+        <text class="s" x="769" y="120" text-anchor="middle">kept for later starts</text>
+        <line class="edge" x1="854" y1="96" x2="902" y2="96" marker-end="url(#b)"/>
+
+        <rect class="node" x="904" y="56" width="170" height="80" rx="10"/>
+        <text class="t" x="989" y="84" text-anchor="middle">Server running</text>
+        <text class="s" x="989" y="104" text-anchor="middle">deps synced from lockfile,</text>
+        <text class="s" x="989" y="120" text-anchor="middle">then the sync loop above</text>
+      </svg>
+    </div>
+    <figcaption>A code update is a pull on the server host and a container restart. The container fetches its private shared library at the pinned version each time, and downloads the large tools only on its first start.</figcaption>
+  </figure>
+</section></main>
+<nav class="pager" aria-label="More projects"><a href="pipeline.html"><small>Previous</small><b>Synthetic data pipeline</b></a><a href="depth.html"><small>Next</small><b>Depth conditioning at low camera angles</b></a></nav>
+<footer>Seunghyeon Kim, Seoul.</footer>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

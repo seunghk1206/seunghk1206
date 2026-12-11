@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic data pipeline | Seunghyeon Kim</title>
+<meta name="description" content="From 3D models to a delivered, labeled dataset, and which stages I owned">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Calibri is used where it is installed (Windows, Office on Mac). Carlito has the same metrics and is loaded only when Calibri is missing. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<!-- Background photo for this page. Replace the file to change it. -->
+<style>body::before { background-image: url("assets/bg-pipeline.jpg"); background-position: 62% top; }</style>
+<noscript><style>.page { margin-top: clamp(150px, 27vh, 280px); }</style></noscript>
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
+  <svg class="ring" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="31" pathLength="100"/></svg>
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+</button>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="Site">
+  <a class="home" href="index.html">Seunghyeon Kim</a>
+  <ul><li><a href="pipeline.html" aria-current="page">Synthetic data pipeline<span>2025 to 2026</span></a></li><li><a href="asset-sync.html">Asset sync server<span>2026</span></a></li><li><a href="depth.html">Depth conditioning at low camera angles<span>2026</span></a></li><li><a href="labeling.html">Labeling UI<span>2026</span></a></li><li><a href="sparse-view.html">Sparse-view generation pipeline<span>2026</span></a></li><li><a href="index.html#other">Other work<span>2026</span></a></li></ul>
+  <div class="theme"><p>Appearance</p><div><button type="button" data-theme="">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div></div>
+</nav>
+<div class="page">
+<a class="crumb" href="index.html">Seunghyeon Kim</a>
+<main><section class="project" id="pipeline">
+  <div class="sec-head"><h1 class="ptitle">Synthetic data pipeline</h1><span class="when">2025 to 2026</span></div>
+  <div class="measure">
+    <p>The pipeline turns 3D models into a labeled image dataset. A scene is rendered in Blender, per-object condition maps and a text prompt are extracted from the render, and a diffusion model turns those into photo-real images that are then filtered, labeled and packaged.</p>
+    <p>In 2025 I prepared the 3D assets. In 2026 I owned every stage after that, from rendering to delivery.</p>
+  </div>
+  <figure>
+    <div class="legend"><span style="--c:var(--y25)"><i></i>owned in 2025</span><span style="--c:var(--accent)"><i></i>owned in 2026</span></div>
+    <div class="frame">
+      <div class="stages">
+        <div class="stage" style="--own:var(--y25)"><div class="n">01<span class="yr">2025</span></div><h4>3D asset</h4>
+          <p>Asset preparation in Blender: materials, UVs, part hierarchy and articulation, per-category presets</p>
+          <div class="out"><span>Output</span>render-ready 3D models</div></div>
+        <div class="arrow" aria-hidden="true"><svg width="26" height="14"><path d="M0 7H19" stroke="currentColor" stroke-width="2"/><path d="M17 1.5 25 7 17 12.5z" fill="currentColor"/></svg></div>
+        <div class="stage" style="--own:var(--accent)"><div class="n">02<span class="yr">2026</span></div><h4>Blender render</h4>
+          <p>Scene planning, terrain from elevation data, camera sampling by distance and field of view</p>
+          <div class="out"><span>Output</span>RGB, metric depth, instance masks, per-object metadata</div></div>
+        <div class="arrow" aria-hidden="true"><svg width="26" height="14"><path d="M0 7H19" stroke="currentColor" stroke-width="2"/><path d="M17 1.5 25 7 17 12.5z" fill="currentColor"/></svg></div>
+        <div class="stage" style="--own:var(--accent)"><div class="n">03<span class="yr">2026</span></div><h4>Condition extraction</h4>
+          <p>Per-object condition maps (depth, state, occlusion, category) and text prompts written by a vision-language model</p>
+          <div class="out"><span>Output</span>condition maps and text prompts</div></div>
+        <div class="arrow" aria-hidden="true"><svg width="26" height="14"><path d="M0 7H19" stroke="currentColor" stroke-width="2"/><path d="M17 1.5 25 7 17 12.5z" fill="currentColor"/></svg></div>
+        <div class="stage" style="--own:var(--accent)"><div class="n">04<span class="yr">2026</span></div><h4>Generative inference</h4>
+          <p>Diffusion model conditioned on the maps and the prompt, text-to-image or image-to-image</p>
+          <div class="out"><span>Output</span>photo-real synthetic images</div></div>
+        <div class="arrow" aria-hidden="true"><svg width="26" height="14"><path d="M0 7H19" stroke="currentColor" stroke-width="2"/><path d="M17 1.5 25 7 17 12.5z" fill="currentColor"/></svg></div>
+        <div class="stage" style="--own:var(--accent)"><div class="n">05<span class="yr">2026</span></div><h4>Filtering and labeling</h4>
+          <p>Automated checks, a web labeling UI with starter boxes, QA rounds</p>
+          <div class="out"><span>Output</span>filtered, labeled set</div></div>
+        <div class="arrow" aria-hidden="true"><svg width="26" height="14"><path d="M0 7H19" stroke="currentColor" stroke-width="2"/><path d="M17 1.5 25 7 17 12.5z" fill="currentColor"/></svg></div>
+        <div class="stage" style="--own:var(--accent)"><div class="n">06<span class="yr">2026</span></div><h4>Delivery</h4>
+          <p>Per-release packaging: delivery format, integrity records, release checks</p>
+          <div class="out"><span>Output</span>release</div></div>
+      </div>
+    </div>
+    <figcaption>The six stages in order. The colour of each card marks the year I owned that stage.</figcaption>
+  </figure>
+</section></main>
+<nav class="pager" aria-label="More projects"><a href="index.html"><small>Back to</small><b>All projects</b></a><a href="asset-sync.html"><small>Next</small><b>Asset sync server</b></a></nav>
+<footer>Seunghyeon Kim, Seoul.</footer>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
